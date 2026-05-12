@@ -1,0 +1,263 @@
+/* =======================
+   Global Typography & Body
+   ======================= */
+body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #f3f6fb 0%, #eef2f9 100%);
+    color: #1d3557;
+}
+
+/* =======================
+   Links
+   ======================= */
+a {
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+    a:hover {
+        text-decoration: none;
+        color: #1d3557;
+    }
+
+/* =======================
+   Navbar
+   ======================= */
+.navbar-nav .nav-item {
+    margin-left: 8px;
+}
+
+.navbar-nav .nav-link {
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 25px;
+    padding: 8px 18px;
+    color: #fff !important;
+    transition: all 0.3s ease;
+}
+
+    .navbar-nav .nav-link:hover {
+        background-color: #ffffff;
+        color: #0d6efd !important;
+        border-color: #ffffff;
+    }
+
+    .navbar-nav .nav-link.active {
+        background-color: #ffffff;
+        color: #0d6efd !important;
+        font-weight: 600;
+    }
+
+/* =======================
+   Cards (General)
+   ======================= */
+.card {
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+    transition: all 0.3s ease-in-out;
+    background: #fff;
+}
+
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+.card-body {
+    padding: 20px;
+}
+
+/* =======================
+   Buttons
+   ======================= */
+.btn {
+    border-radius: 12px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background-color: #457b9d;
+    border: none;
+}
+
+    .btn-primary:hover {
+        background-color: #1d3557;
+    }
+
+.btn-success {
+    background-color: #2a9d8f;
+    border: none;
+}
+
+    .btn-success:hover {
+        background-color: #21867a;
+    }
+
+.btn-outline-primary {
+    border-radius: 12px;
+    font-size: 0.85rem;
+    padding: 4px 12px;
+}
+
+    .btn-outline-primary:hover {
+        background-color: #457b9d;
+        color: #fff;
+        border-color: #457b9d;
+    }
+
+/* =======================
+   Forms & Inputs
+   ======================= */
+.form-control {
+    border-radius: 12px;
+    border: 1px solid #d2dae3;
+    padding: 10px 14px;
+    font-size: 15px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+    .form-control:focus {
+        border-color: #457b9d;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(69,123,157,0.2);
+    }
+
+.form-select {
+    border-radius: 12px;
+    padding: 10px 14px;
+}
+
+/* =======================
+   Alerts
+   ======================= */
+.alert {
+    border-radius: 12px;
+    padding: 15px 20px;
+    font-size: 15px;
+}
+
+/* =======================
+   Tables
+   ======================= */
+.table th, .table td {
+    vertical-align: middle;
+}
+
+.table thead th {
+    background-color: #1d3557;
+    color: #fff;
+    font-weight: 600;
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+    background-color: #f8faff;
+}
+
+/* =======================
+   Badges
+   ======================= */
+.badge {
+    font-size: 0.85rem;
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+/* Status colors */
+.bg-success {
+    background-color: #2a9d8f !important;
+}
+
+.bg-danger {
+    background-color: #e63946 !important;
+}
+
+.bg-warning {
+    background-color: #f4a261 !important;
+    color: #000 !important;
+}
+
+/* =======================
+   Cards Special (Unreads / Highlights)
+   ======================= */
+.notification-card {
+    border-radius: 16px;
+    padding: 20px;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    background: #fff;
+}
+
+    .notification-card.unread {
+        border-left: 4px solid #457b9d;
+        background: #f8faff;
+    }
+
+    .notification-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+    }
+#notifBadge {
+    animation: pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.2);
+    }
+}
+
+/* =======================
+   Page Containers
+   ======================= */
+.container {
+    max-width: 1200px;
+    margin-top: 60px;
+}
+
+/* =======================
+   Typography
+   ======================= */
+h3, h4, h5 {
+    font-weight: 700;
+    color: #1d3557;
+}
+
+h6 {
+    font-weight: 600;
+    color: #555;
+}
+
+small, .text-muted {
+    color: #6c757d !important;
+}
+
+/* =======================
+   Footer
+   ======================= */
+footer {
+    background-color: #f8f9fa;
+    padding: 20px 0;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* =======================
+   Card Hover Effects (Dashboard, Summary)
+   ======================= */
+.summary-card {
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+    transition: all 0.3s ease-in-out;
+    background: #fff;
+}
+
+    .summary-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }

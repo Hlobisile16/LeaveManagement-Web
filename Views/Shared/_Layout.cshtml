@@ -1,0 +1,206 @@
+﻿@using Microsoft.AspNetCore.Http
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+
+    // Pages that should NOT show navbar or footer
+    bool hideNav = controller == "Auth" && (action == "Login" || action == "Register" || action == "ForgotPassword");
+
+    // ✅ Get the current userId from Session instead of TempData
+    var userId = Context.Session.GetString("UserId");
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Leave Management System</title>
+
+    <!-- Bootstrap & Fonts -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" />
+
+    <style>
+        :root {
+            --primary: #0052cc;
+            --primary-light: #e6f0ff;
+            --bg-gradient: linear-gradient(135deg, #f5f7fa, #e8edf7);
+            --text-dark: #1c1c1c;
+            --text-light: #6c757d;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar Styling */
+        .navbar {
+            backdrop-filter: blur(10px);
+            background: rgba(0, 82, 204, 0.9);
+            box-shadow: var(--shadow);
+        }
+
+        .navbar-nav .nav-link {
+            color: #fff !important;
+            border-radius: 30px;
+            padding: 8px 18px;
+            transition: all 0.3s ease;
+        }
+
+            .navbar-nav .nav-link:hover,
+            .navbar-nav .nav-link.active {
+                background: #fff;
+                color: var(--primary) !important;
+            }
+
+        /* Notification Badge */
+        #notifBadge {
+            font-size: 0.7rem;
+            padding: 0.3rem 0.45rem;
+            animation: pulse 1s ease-in-out infinite alternate;
+        }
+
+      
+
+        main.container {
+            flex: 1;
+            margin-top: 40px;
+            margin-bottom: 40px;
+        }
+
+        .modern-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            padding: 2rem;
+        }
+
+        footer {
+            background: #fff;
+            border-top: 1px solid #dee2e6;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            padding: 1rem 0;
+        }
+
+            footer small {
+                color: var(--text-light);
+            }
+    </style>
+</head>
+<body>
+    @if (!hideNav)
+    {
+        <nav class="navbar navbar-expand-lg navbar-dark py-3">
+            <div class="container-fluid">
+                <a class="navbar-brand fs-4" asp-controller="Home" asp-action="Index">LMS Web</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto align-items-center">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Registry" asp-action="Index">Registry</a></li>
+                        }
+
+                        <li class="nav-item"><a class="nav-link" asp-controller="Application" asp-action="Index">Applications</a></li>
+                        @if (User.IsInRole("HOD") || User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Application" asp-action="HODPanel">HOD Panel</a></li>
+                        }
+                        @if (User.IsInRole("Supervisor") || User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Application" asp-action="SupervisorPanel">Supervisor Panel</a></li>
+                        }
+                        <li class="nav-item"><a class="nav-link" asp-controller="Profile" asp-action="Index">Profile</a></li>
+
+                        <li class="nav-item position-relative">
+                            <a class="nav-link" asp-controller="Notifications" asp-action="Index">
+                                <i class="bi bi-bell"></i> Notifications
+                                <span id="notifBadge"
+                                      class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                      style="display: none;">0</span>
+                            </a>
+                        </li>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Report" asp-action="Index">Reports</a></li>
+                        }
+
+                        <li class="nav-item">
+                            <a class="nav-link text-warning fw-semibold" asp-controller="Auth" asp-action="Logout">Logout</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    }
+
+    <main class="container">
+        <div class="modern-card">
+            @RenderBody()
+        </div>
+    </main>
+
+    @if (!hideNav)
+    {
+        <footer class="text-center">
+            <small>© @DateTime.Now.Year Leave Management System | Built for WIL Project</small>
+        </footer>
+    }
+
+    <!-- ✅ Real-time Notifications using Firestore -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // ✅ Your Firebase config (use same as Flutter app)
+        const firebaseConfig = {
+            apiKey: "AIzaSyD3Wnt4csed5VtTSuydurBniJZokwG8oTs",
+            authDomain: "leave-management-system-386a4.firebaseapp.com",
+            projectId: "leave-management-system-386a4"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // ✅ User ID injected from Session
+        const userId = "@userId";
+        const badge = document.getElementById("notifBadge");
+
+        if (userId && badge) {
+            const q = query(
+                collection(db, "notifications"),
+                where("UserId", "==", userId),
+                where("IsRead", "==", false)
+            );
+
+            // 🔥 Real-time listener
+            onSnapshot(q, (snapshot) => {
+                const count = snapshot.size;
+                if (count > 0) {
+                    badge.textContent = count;
+                    badge.style.display = "inline-block";
+                } else {
+                    badge.style.display = "none";
+                }
+            });
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

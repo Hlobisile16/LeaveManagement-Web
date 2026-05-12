@@ -1,0 +1,65 @@
+﻿@model LeaveManagementSystem.Models.Employee
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "My Profile";
+}
+
+<head>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body text-center">
+
+                    <!-- Profile Icon -->
+                    <div class="mb-3">
+                        <i class="bi bi-person-circle" style="font-size: 6rem; color: #0d6efd;"></i>
+                    </div>
+
+                    <h3 class="card-title mb-2">@Model.FirstName @Model.LastName</h3>
+                    <p class="text-muted mb-4">@Model.Role</p>
+
+                    <div class="row text-start">
+                        <div class="col-md-6 mb-3">
+                            <strong>Employee ID:</strong>
+                            <p>@Model.EmployeeID</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Department:</strong>
+                            <p>@Model.Department</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Email:</strong>
+                            <p>@Model.Email</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Phone:</strong>
+                            <p>@Model.CellNumbers</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong>Gender:</strong>
+                            <p>@Model.Gender</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">
+                            Back to Dashboard
+                        </a>
+                        <a asp-controller="Auth" asp-action="Logout" class="btn btn-outline-danger ms-2">
+                            Logout
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap Icons CDN (for the profile icon) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">

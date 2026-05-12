@@ -1,0 +1,42 @@
+﻿@model List<LeaveManagementSystem.Models.Notification>
+
+@{
+    ViewData["Title"] = "Notifications";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<head>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+
+
+<div class="notifications-container">
+    <h3>Notifications</h3>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info text-center">No notifications yet.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var note in Model)
+            {
+                <div class="col-md-6">
+                    <div class="notification-card @(note.IsRead ? "" : "unread")">
+                        <h5>@note.Title</h5>
+                        <p>@note.Message</p>
+                        <small>@note.Timestamp.ToDateTime().ToLocalTime().ToString("g")</small>
+
+                        @if (!note.IsRead)
+                        {
+                            <form asp-action="MarkAsRead" asp-controller="Notifications" method="post" class="mt-3">
+                                <input type="hidden" name="id" value="@note.NotificationId" />
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Mark as Read</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

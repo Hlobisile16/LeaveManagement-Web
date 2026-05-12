@@ -1,0 +1,93 @@
+﻿@model List<LeaveManagementSystem.Models.Application>
+@{
+    ViewData["Title"] = "Leave Reports";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<head>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+
+<div class="reports-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>Leave Reports</h3>
+        <a asp-action="DownloadCsv" class="btn btn-success rounded-pill px-4">
+            <i class="bi bi-download me-2"></i> Download Reports
+        </a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="row text-center mb-4 g-3">
+        <div class="col-md-3">
+            <div class="summary-card border-primary">
+                <h6>Total Applications</h6>
+                <h3 class="text-primary">@ViewBag.Total</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="summary-card border-success">
+                <h6>Approved</h6>
+                <h3 class="text-success">@ViewBag.Approved</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="summary-card border-danger">
+                <h6>Rejected</h6>
+                <h3 class="text-danger">@ViewBag.Rejected</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="summary-card border-warning">
+                <h6>Pending</h6>
+                <h3 class="text-warning">@ViewBag.Pending</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="card table-card">
+        <h5 class="mb-3">All Leave Applications</h5>
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Leave Type</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var app in Model)
+                    {
+                        <tr>
+                            <td>@app.EmployeeName</td>
+                            <td>@app.Department</td>
+                            <td>@app.LeaveType</td>
+                            <td>@app.StartDate</td>
+                            <td>@app.EndDate</td>
+                            <td>
+                                <span class="badge @(app.Status == "Approved" ? "bg-success" :
+                                                                                              app.Status == "Rejected" ? "bg-danger" : "bg-warning text-dark")">
+                            @app.Status
+                        </span>
+                    </td>
+                </tr>
+                                }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">No data found</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

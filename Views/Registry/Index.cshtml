@@ -1,0 +1,115 @@
+﻿@model List<LeaveManagementSystem.Models.Employee>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Employee Registry";
+}
+
+<head>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+
+
+<div class="container">
+    <h3 class="fw-semibold mb-4 text-primary">Employee Registry</h3>
+
+    <!-- Upload Section -->
+    <div class="modern-card mb-4">
+        <h5 class="text-secondary mb-3">Upload Employee Data (CSV)</h5>
+        <form asp-action="UploadCsv" enctype="multipart/form-data" method="post">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-8">
+                    <label class="form-label fw-medium">Select CSV File</label>
+                    <input type="file" class="form-control" name="csvFile" accept=".csv" required />
+                    <small class="text-muted">
+                        Format: employeeID, firstName, lastName, department, gender, cellNumbers, email, password, role
+                    </small>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button type="submit" class="btn btn-primary px-4">Upload</button>
+                    <button type="reset" class="btn btn-outline-secondary px-4">Reset</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Alerts -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger shadow-sm">@TempData["Error"]</div>
+    }
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success shadow-sm">@TempData["Success"]</div>
+    }
+
+    <!-- Navigation -->
+    <div class="d-flex mb-4">
+        <a href="@Url.Action("RegisteredEmployees", "Registry")" class="btn btn-outline-primary rounded-pill">
+            <i class="bi bi-people me-1"></i> View Registered Employees
+        </a>
+    </div>
+
+    <!-- Table Section -->
+    @if (Model != null && Model.Count > 0)
+    {
+        <div class="modern-card">
+            <h5 class="text-secondary mb-3">Employees from CSV</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Employee ID</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Count; i++)
+                        {
+                            <tr>
+                                <td>@(i + 1)</td>
+                                <td>@Model[i].EmployeeID</td>
+                                <td>@Model[i].FirstName @Model[i].LastName</td>
+                                <td>@Model[i].Department</td>
+                                <td>@Model[i].Email</td>
+                                <td>@Model[i].Role</td>
+                                <td>
+                                    @if (Model[i].IsRegistered)
+                                    {
+                                        <span class="badge bg-success">Registered</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-3 d-flex justify-content-between align-items-center">
+                <a href="@Url.Action("RegisteredEmployees", "Registry")" class="btn btn-outline-primary rounded-pill">
+                    View Registered Employees
+                </a>
+
+                <form asp-action="RegisterEmployees" method="post" class="d-inline">
+                    <input type="hidden" name="employeesJson" value='@System.Text.Json.JsonSerializer.Serialize(Model)' />
+                    <button type="submit" class="btn btn-success rounded-pill px-4" @(Model.All(m => m.IsRegistered) ? "disabled" : "")>
+                        Register All Employees
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info shadow-sm">No employees loaded from CSV.</div>
+    }
+</div>

@@ -1,0 +1,180 @@
+﻿@model List<LeaveManagementSystem.Models.Application>
+
+@{
+    ViewData["Title"] = "Supervisor Panel";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="container py-5">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-primary mb-1">Supervisor Panel</h2>
+            <p class="text-muted mb-0">View and manage all employee leave applications</p>
+        </div>
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-primary rounded-pill px-4 shadow-sm">
+            <i class="bi bi-arrow-left-circle me-2"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Alerts -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger shadow-sm rounded-3 mb-4">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["Error"]
+        </div>
+    }
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success shadow-sm rounded-3 mb-4">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+        </div>
+    }
+
+    <!-- Search + Filter Toolbar -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-light">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <!-- Search Bar -->
+            <div class="input-group" style="max-width: 400px;">
+                <span class="input-group-text bg-white border-0">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" id="searchInput" class="form-control border-0 shadow-sm rounded-pill"
+                       placeholder="Search applications by name, department or leave type..." />
+            </div>
+
+            <div class="dropdown" style="z-index: 9999; position: relative;">
+                <button class="btn btn-outline-secondary rounded-pill dropdown-toggle px-4 shadow-sm"
+                        type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-funnel me-2"></i> Filter by status
+                </button>
+                <ul class="dropdown-menu shadow-lg rounded-4" aria-labelledby="filterDropdown" style="z-index: 1050;">
+                    <li><button class="dropdown-item filter-option active" data-status="all">All</button></li>
+                    <li><button class="dropdown-item filter-option" data-status="pending">Pending</button></li>
+                    <li><button class="dropdown-item filter-option" data-status="accepted">Accepted</button></li>
+                    <li><button class="dropdown-item filter-option" data-status="rejected">Rejected</button></li>
+                </ul>
+            </div>
+        </div>
+        </div>
+
+    <!-- Applications List -->
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4" id="applicationList">
+            @foreach (var app in Model)
+            {
+                var statusClass = app.Status?.ToLower() switch
+                {
+                    "accepted" => "bg-success-subtle text-success",
+                    "rejected" => "bg-danger-subtle text-danger",
+                    "pending" => "bg-warning-subtle text-warning",
+                    _ => "bg-secondary-subtle text-secondary"
+                };
+
+                <div class="col-lg-4 col-md-6 app-card"
+                     data-status="@app.Status?.ToLower()"
+                     data-name="@app.EmployeeName?.ToLower()"
+                     data-dept="@app.Department?.ToLower()"
+                     data-type="@app.LeaveType?.ToLower()">
+                    <div class="card h-100 border-0 shadow-lg rounded-4 hover-shadow transition-all">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="fw-semibold text-primary mb-0">@app.EmployeeName</h5>
+                                <span class="badge rounded-pill px-3 py-2 @statusClass">
+                                    @app.Status
+                                </span>
+                            </div>
+
+                            <hr class="my-3" />
+
+                            <ul class="list-unstyled small text-muted mb-4">
+                                <li><strong class="text-dark">Department:</strong> @app.Department</li>
+                                <li><strong class="text-dark">Leave Type:</strong> @app.LeaveType</li>
+                                <li><strong class="text-dark">From:</strong> @app.StartDate</li>
+                                <li><strong class="text-dark">To:</strong> @app.EndDate</li>
+                                <li class="mt-2"><strong class="text-dark">Reason:</strong> @app.Reason</li>
+                            </ul>
+
+                            <div class="d-flex justify-content-between gap-2 mt-auto">
+                                @if (app.Status == "Pending")
+                                {
+                                    <form asp-action="UpdateStatus" method="post" class="flex-grow-1">
+                                        <input type="hidden" name="id" value="@app.ApplicationID" />
+                                        <input type="hidden" name="status" value="Accepted" />
+                                        <button type="submit" class="btn btn-success w-100 btn-sm rounded-pill shadow-sm">
+                                            <i class="bi bi-check-circle me-1"></i> Accept
+                                        </button>
+                                    </form>
+
+                                    <form asp-action="UpdateStatus" method="post" class="flex-grow-1">
+                                        <input type="hidden" name="id" value="@app.ApplicationID" />
+                                        <input type="hidden" name="status" value="Rejected" />
+                                        <button type="submit" class="btn btn-danger w-100 btn-sm rounded-pill shadow-sm">
+                                            <i class="bi bi-x-circle me-1"></i> Reject
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-light w-100 btn-sm rounded-pill shadow-sm disabled">
+                                        <i class="bi bi-lock me-1"></i> Decision Made
+                                    </button>
+                                }
+
+                                <a asp-action="Review"
+                                   asp-route-id="@app.ApplicationID"
+                                   class="btn btn-outline-primary btn-sm rounded-pill shadow-sm">
+                                    <i class="bi bi-eye me-1"></i> Review
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-inbox fs-1 text-primary opacity-50 mb-3"></i>
+            <h5 class="fw-semibold text-muted">No applications found.</h5>
+        </div>
+    }
+</section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const cards = document.querySelectorAll(".app-card");
+        const searchInput = document.getElementById("searchInput");
+        const filterOptions = document.querySelectorAll(".filter-option");
+
+        // Filtering by dropdown
+        filterOptions.forEach(opt => {
+            opt.addEventListener("click", () => {
+                filterOptions.forEach(o => o.classList.remove("active"));
+                opt.classList.add("active");
+
+                const filter = opt.dataset.status.toLowerCase();
+                cards.forEach(card => {
+                    const status = card.dataset.status;
+                    card.style.display = (filter === "all" || status === filter) ? "" : "none";
+                });
+            });
+        });
+
+        // Search filter
+        searchInput.addEventListener("keyup", () => {
+            const query = searchInput.value.toLowerCase();
+            cards.forEach(card => {
+                const name = card.dataset.name || "";
+                const dept = card.dataset.dept || "";
+                const type = card.dataset.type || "";
+                card.style.display =
+                    name.includes(query) || dept.includes(query) || type.includes(query)
+                        ? ""
+                        : "none";
+            });
+        });
+    });
+</script>

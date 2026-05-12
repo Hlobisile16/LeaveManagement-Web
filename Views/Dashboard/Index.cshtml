@@ -1,0 +1,109 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Admin Dashboard";
+    var userName = Context.Session.GetString("UserName") ?? "Admin";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>Welcome, @userName</h3>
+    </div>
+
+    <!-- Top Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center shadow-sm border-0">
+                <div class="card-body">
+                    <h6>Total Employees</h6>
+                    <h3 class="fw-bold">@ViewBag.TotalEmployees</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center shadow-sm border-0">
+                <div class="card-body">
+                    <h6>Pending Leaves</h6>
+                    <h3 class="fw-bold text-warning">@ViewBag.PendingLeaves</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center shadow-sm border-0">
+                <div class="card-body">
+                    <h6>Approved Leaves</h6>
+                    <h3 class="fw-bold text-success">@ViewBag.ApprovedLeaves</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center shadow-sm border-0">
+                <div class="card-body">
+                    <h6>Departments</h6>
+                    <h3 class="fw-bold text-info">@ViewBag.Departments</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row mb-4">
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6>Monthly Leave Summary</h6>
+                    <canvas id="monthlyLeaveChart" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6>Department Leave Distribution</h6>
+                    <canvas id="departmentChart" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Convert backend data to JS objects
+    const monthlyData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.MonthlySummary ?? new Dictionary<int, int>()));
+    const departmentData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.DepartmentDistribution ?? new Dictionary<string, int>()));
+
+    // ===== Monthly Chart =====
+    const monthlyLabels = Object.keys(monthlyData).map(m => new Date(2024, m - 1).toLocaleString('default', { month: 'short' }));
+    const monthlyCounts = Object.values(monthlyData);
+
+    new Chart(document.getElementById('monthlyLeaveChart'), {
+        type: 'bar',
+        data: {
+            labels: monthlyLabels,
+            datasets: [{
+                label: 'Leaves',
+                data: monthlyCounts,
+                backgroundColor: 'rgba(54, 162, 235, 0.7)'
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    // ===== Department Chart =====
+    const deptLabels = Object.keys(departmentData);
+    const deptCounts = Object.values(departmentData);
+
+    new Chart(document.getElementById('departmentChart'), {
+        type: 'pie',
+        data: {
+            labels: deptLabels,
+            datasets: [{
+                data: deptCounts,
+                backgroundColor: ['#007bff','#28a745','#ffc107','#dc3545','#17a2b8']
+            }]
+        }
+    });
+</script>

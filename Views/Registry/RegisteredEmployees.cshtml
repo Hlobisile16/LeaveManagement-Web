@@ -1,0 +1,68 @@
+﻿@model List<LeaveManagementSystem.Models.Employee>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Registered Employees";
+}
+
+<head>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+
+
+<div class="container">
+    <h3 class="fw-semibold mb-4 text-primary">Registered Employees</h3>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger shadow-sm">@TempData["Error"]</div>
+    }
+
+    @if (Model != null && Model.Count > 0)
+    {
+        <div class="modern-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="text-secondary m-0">All Registered Employees</h5>
+                <a href="@Url.Action("Index", "Registry")" class="btn btn-outline-secondary rounded-pill">
+                    <i class="bi bi-arrow-left"></i> Back to Registry
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Employee ID</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Gender</th>
+                            <th>Cell Number</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var emp in Model)
+                        {
+                            <tr>
+                                <td>@emp.EmployeeID</td>
+                                <td>@emp.FirstName @emp.LastName</td>
+                                <td>@emp.Department</td>
+                                <td>@emp.Gender</td>
+                                <td>@emp.CellNumbers</td>
+                                <td>@emp.Email</td>
+                                <td>@emp.Role</td>
+                                
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info shadow-sm">No registered employees found.</div>
+    }
+</div>
